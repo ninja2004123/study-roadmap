@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b2644">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roadmap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Study Roadmap</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231b2644'/%3E%3Cpath d='M4 10l8-4 8 4-8 4z' fill='%239db8f0'/%3E%3Cpath d='M7.5 12.5v3.2c2.800 2 6.200 2 9 0v-3.2L12 15z' fill='%239db8f0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/roadmap.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/practice.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__logo" data-icon="cap"></span>
+      <span class="brand__name" id="brandName">Study<br>Roadmap</span>
+    </div>
+
+    <nav class="nav" aria-label="Sections">
+      <a href="#roadmap" data-view="roadmap" title="Roadmap"><span data-icon="map"></span><span class="nav__label">Roadmap</span></a>
+      <a href="#plan" data-view="plan" title="Study plan"><span data-icon="calendar"></span><span class="nav__label">Plan</span></a>
+      <a href="#practice" data-view="practice" title="Practice"><span data-icon="star"></span><span class="nav__label">Practice</span></a>
+      <a href="#stats" data-view="stats" title="Stats"><span data-icon="bars"></span><span class="nav__label">Stats</span></a>
+      <a href="#about" data-view="about" title="About"><span data-icon="info"></span><span class="nav__label">About</span></a>
+    </nav>
+
+    <svg class="sidebar__art" viewBox="0 0 208 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 80 46 34l34 34 30-22 52 46 46-28v56H0z" opacity=".5"/>
+      <path d="M0 104 62 62l44 36 40-20 62 34v8H0z"/>
+    </svg>
+
+    <div class="sidebar__foot">
+      <button class="collapse" id="collapseBtn" type="button" aria-label="Collapse sidebar" aria-expanded="true"><span data-icon="chevronLeft"></span><span class="nav__label">Collapse</span></button>
+      <button class="sfx" id="sfxBtn" type="button" role="switch" aria-checked="true" title="Sound effects">
+        <span class="sfx__icon" id="sfxIcon"></span><span class="nav__label">SFX</span><span class="switch" aria-hidden="true"></span>
+        <span class="sr-only">Sound effects</span>
+      </button>
+    </div>
+
+    <button class="tabnext" id="nextTab" type="button"><span data-icon="arrowRight"></span><span>Next up</span></button>
+  </aside>
+
+  <div class="content">
+    <header class="topbar" id="topbar">
+      <svg class="topbar__art" viewBox="0 0 640 96" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <path d="M0 96 110 58l60 20 84-52 70 44 48-18 76 30 90-42 102 38v18z" opacity=".55"/>
+        <path d="M0 96 150 76l80 8 96-30 90 30 110-22 114 24v10z"/>
+      </svg>
+
+      <div class="ring" role="img" id="ring" aria-label="Overall progress">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ring__track" cx="32" cy="32" r="27"/><circle class="ring__fill" id="ringFill" cx="32" cy="32" r="27"/></svg>
+        <span class="ring__text" id="ringText">0%</span>
+      </div>
+      <div class="totals">
+        <span class="totals__main" id="topicsText">&nbsp;</span>
+        <span class="totals__sub" id="exercisesText">&nbsp;</span>
+      </div>
+      <ul class="counts" aria-label="Topics by status">
+        <li><i class="dot dot--todo"></i>To do <b id="countTodo">0</b></li>
+        <li><i class="dot dot--doing"></i>In progress <b id="countDoing">0</b></li>
+        <li><i class="dot dot--done"></i>Done <b id="countDone">0</b></li>
+      </ul>
+      <div class="countdown" id="countdown" hidden></div>
+      <div class="topbar__actions">
+        <button class="btn btn--primary" id="nextBtn" type="button" title="Jump to the next step (N)">Next up <span data-icon="arrowRight"></span></button>
+        <button class="btn" id="exportBtn" type="button" title="Download your progress as JSON"><span data-icon="download"></span> Export</button>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" role="alert" hidden>
+      <span id="bannerText"></span>
+      <button class="btn btn--small" id="retryBtn" type="button">Retry</button>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <section class="view view--roadmap" id="view-roadmap" aria-label="Roadmap">
+        <div class="card roadmap">
+          <div class="roadmap__head">
+            <h1><span data-icon="pin"></span> Roadmap</h1>
+            <button type="button" class="btn btn--small" id="optionalBtn" aria-pressed="false">Show optional</button>
+            <ul class="legend" aria-label="Legend">
+              <li><i class="key key--topic"></i>Theory</li>
+              <li><i class="key key--build"></i>Build</li>
+              <li><i class="key key--assignment"></i>Assignment</li>
+              <li><i class="key key--checkpoint"></i>Checkpoint</li>
+              <li><i class="key key--practice"></i>Practice</li>
+            </ul>
+          </div>
+          <div class="roadmap__scroll" id="scroller">
+            <div class="canvas" id="canvas"><p class="empty">Loading the roadmap…</p></div>
+          </div>
+        </div>
+        <aside class="card details" id="details" aria-label="Topic details"></aside>
+      </section>
+
+      <section class="view view--page" id="view-plan" aria-label="Study plan" hidden></section>
+      <section class="view view--page" id="view-practice" aria-label="Practice" hidden></section>
+      <section class="view view--page" id="view-stats" aria-label="Stats" hidden></section>
+      <section class="view view--page" id="view-about" aria-label="About" hidden></section>
+    </main>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<dialog class="player" id="player" aria-labelledby="playerTitle"></dialog>
+<dialog class="reader" id="reader" aria-labelledby="readerTitle"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

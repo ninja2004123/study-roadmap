@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:01.942
+Which of your two planes is better?
+
+00:00:02.102 --> 00:00:04.001
+One great throw does not tell you.
+
+00:00:04.161 --> 00:00:06.443
+A log and a few lines of code will.
+
+00:00:07.217 --> 00:00:09.329
+Stand on the same line every time.
+
+00:00:09.850 --> 00:00:11.365
+Let go at the same height.
+
+00:00:11.883 --> 00:00:14.209
+And throw indoors, or on a still day.
+
+00:00:14.983 --> 00:00:17.824
+Write down the plane, the number of the throw, the
+
+00:00:17.824 --> 00:00:20.665
+distance in metres, and anything odd that you saw.
+
+00:00:21.483 --> 00:00:25.430
+We bring in the CSV tools, and start with an empty
+set of flights.
+
+00:00:25.950 --> 00:00:29.833
+Then we open the log, and add each distance to the
+list for its plane.
+
+00:00:30.350 --> 00:00:34.083
+At the end, we print the average and the best throw
+for every plane.
+
+00:00:34.850 --> 00:00:36.941
+Run the script from the project folder.
+
+00:00:37.450 --> 00:00:42.570
+In these six throws, the dart flew further on
+average, by more than a metre and a half.
+
+00:00:43.350 --> 00:00:44.374
+Pause and think.
+
+00:00:44.534 --> 00:00:46.646
+The glider stalled on its first throw.
+
+00:00:46.806 --> 00:00:48.257
+Should you delete that row?
+
+00:00:48.783 --> 00:00:49.573
+Keep it.
+
+00:00:49.733 --> 00:00:51.909
+It happened, and the average should show it.
+
+00:00:52.417 --> 00:00:54.998
+The note column is where you say what went wrong.
+
+00:00:55.750 --> 00:00:57.393
+Change one thing at a time.
+
+00:00:57.917 --> 00:01:00.285
+And trust many throws more than one good one.
+
+00:01:01.050 --> 00:01:02.266
+Now it's your turn.
+
+00:01:02.426 --> 00:01:06.287
+Try the exercises on the screen before you mark this
+step as done.
+

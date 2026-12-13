@@ -1,0 +1,6 @@
+[
+  ["(\\d) m\\b", "\\1 metres"],
+  ["(\\d) cm\\b", "\\1 centimetres"],
+  ["\\bCSV\\b", "C S V"],
+  ["\\.py\\b", " dot pie"]
+]

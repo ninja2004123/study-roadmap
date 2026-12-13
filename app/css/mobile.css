@@ -1,0 +1,72 @@
+/* Phones and touch screens: bottom tab bar, compact header, finger-sized
+   targets, and the drag handle of the details sheet. */
+.tabnext, .phone-only, .details__grab { display: none; }
+
+/* finger-sized targets on any touch screen */
+@media (pointer: coarse) {
+  button, a, label, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .btn, .segmented button, .nav a, .sfx, .collapse { min-height: 44px; }
+  .links-list a, .step-link { min-height: 44px; padding-block: 11px; }
+  .exercise { min-height: 44px; padding-block: 11px; gap: 12px; }
+  .exercise input { width: 22px; height: 22px; margin: 0; }
+  .details__close { width: 44px; height: 44px; }
+  .notes textarea { font-size: 16px; }   /* smaller makes iOS zoom in on focus */
+}
+
+/* the details sheet */
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+  .details__grab { display: flex; flex: none; justify-content: center; align-items: center; height: 26px; cursor: grab; touch-action: none; }
+  .details__grab::after { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--line-2); }
+  .details__body { padding-top: 6px; overscroll-behavior: contain; }
+  .details__close { top: 20px; }
+  .details__foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .sidebar, .topbar, main { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+}
+
+/* phones held sideways: little height, so keep the header to one row */
+@media (max-height: 500px) and (pointer: coarse) {
+  .details { height: 100dvh; border-radius: 0; }
+  .topbar { padding-block: 8px; flex-wrap: nowrap; }
+  .topbar .ring { width: 48px; height: 48px; }
+  .topbar .counts { display: none; }
+}
+
+/* phones held upright */
+@media (max-width: 620px) {
+  .sidebar, .is-collapsed .sidebar {
+    position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; gap: 2px;
+    padding: 5px max(6px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+  .brand, .is-collapsed .brand { display: none; }
+  .nav, .is-collapsed .nav { flex: 3; margin: 0; gap: 2px; }
+  .nav a, .is-collapsed .nav a { flex: 1; }
+  .nav a, .is-collapsed .nav a, .sfx, .is-collapsed .sfx, .tabnext {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 0; min-height: 52px; padding: 4px 2px; font-size: 11px; line-height: 1.3; font-weight: 600; white-space: nowrap;
+  }
+  .nav a[aria-current="page"] { box-shadow: none; }
+  .nav a .icon, .sfx .icon, .tabnext .icon { width: 22px; height: 22px; }
+  .sidebar .nav__label, .is-collapsed .sidebar .nav__label { display: block; }
+  .switch { display: none; }
+  .sidebar__foot { flex: 1; margin: 0; }
+  .sfx[aria-checked="false"] { opacity: .6; }
+  .tabnext { flex: 1.25; border: 0; border-radius: var(--radius); background: var(--primary); color: #fff; }
+  .tabnext:disabled { opacity: .5; }
+
+  .content { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+  .topbar { flex-wrap: nowrap; gap: 12px; padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 10px; }
+  .ring { width: 50px; height: 50px; }
+  .ring__text { font-size: 13px; }
+  .totals__main { font-size: 15px; }
+  .totals__sub { font-size: 13px; }
+  .counts, .topbar__actions { display: none; }
+  .countdown { margin-left: auto; font-size: 12px; white-space: normal; text-align: center; }
+
+  main { padding-top: 8px; }
+  .roadmap__head { padding: 10px 12px; }
+  .roadmap__head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .legend { margin: 0; gap: 4px 14px; font-size: 12px; }
+  .phone-only { display: inline-flex; margin-bottom: 14px; }
+}

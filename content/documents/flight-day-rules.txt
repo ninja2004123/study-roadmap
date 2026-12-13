@@ -1,0 +1,9 @@
+Flight day rules
+
+This is a made-up document. It shows how a plain text file appears in the reader.
+
+1. Each flyer folds one plane from one sheet of paper.
+2. No tape, glue, staples or cuts.
+3. Three throws count. The best distance and the best time are scored.
+4. Stand behind the line until the plane has landed.
+5. A plane that hits a person scores nothing for that throw.

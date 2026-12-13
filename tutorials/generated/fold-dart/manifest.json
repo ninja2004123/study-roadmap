@@ -1,0 +1,38 @@
+{
+ "id": "fold-dart",
+ "title": "Fold a dart",
+ "category": "walkthrough",
+ "objectives": [
+  "Fold a dart from one sheet",
+  "Check that both halves match before you throw"
+ ],
+ "duration": 77.2,
+ "chapters": [
+  {
+   "time": 0.0,
+   "title": "Introduction"
+  },
+  {
+   "time": 8.77,
+   "title": "The folds"
+  },
+  {
+   "time": 37.43,
+   "title": "What the folds do"
+  },
+  {
+   "time": 49.97,
+   "title": "Check it"
+  },
+  {
+   "time": 63.53,
+   "title": "Summary"
+  },
+  {
+   "time": 71.17,
+   "title": "Your turn"
+  }
+ ],
+ "voice": "af_heart",
+ "sourceHash": "5af5406d449ffe09ed443e2e5a4f9cd3d63bd161"
+}

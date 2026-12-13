@@ -1,0 +1,24 @@
+# Podman Quadlet for a host without Python, such as Fedora CoreOS.
+# Expects the project in ~/study-roadmap. See README.md.
+[Unit]
+Description=Study Roadmap
+
+[Container]
+ContainerName=roadmap
+Image=docker.io/library/python:3.14-slim
+# The project stays on the host, so progress.db survives a new container.
+Volume=%h/study-roadmap:/project:Z
+Exec=python3 -u /project/app/server.py --port 8765
+# server.py listens on 127.0.0.1 only; with the host's network, `tailscale serve`
+# can reach it and nothing on your LAN can.
+Network=host
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

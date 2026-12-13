@@ -1,0 +1,104 @@
+/* The roadmap: section headings, steps, markers and the lines between them.
+   Stacking order: row backgrounds < connector SVG (1) < markers and text (2)
+   < sticky section headings (3). Steps must not create their own stacking
+   context (no opacity / transform on .node), or the lines would cover them. */
+.roadmap { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.roadmap__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.roadmap__head h1 { display: flex; align-items: center; gap: 8px; font-size: 18px; letter-spacing: -.01em; }
+.roadmap__head h1 .icon { color: var(--primary); }
+.node--optional { opacity: .65; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.key { width: 10px; height: 10px; border: 2px solid var(--primary); }
+.key--topic { border-radius: 50%; }
+.key--build { border-radius: 3px; }
+.key--assignment { border-color: var(--assign); transform: rotate(45deg) scale(.9); }
+.key--checkpoint { width: 12px; height: 11px; border: 0; background: var(--assign); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+
+.roadmap__scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 36px; }
+.canvas { position: relative; }
+
+.section__head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 0 8px; background: var(--surface); }
+.section__head h2 { padding: 4px 12px; border-radius: var(--radius-s); background: var(--primary-soft); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.section__count { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.section__count.is-complete { color: var(--done-ink); font-weight: 600; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(190px, 1fr); column-gap: 22px; align-items: center; }
+.cell { min-width: 0; }
+.cell--main { padding-left: 30px; }   /* room for the "other prerequisite" curves */
+
+/* a step */
+.node {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 7px 10px;
+  background: transparent; border: 0; border-radius: var(--radius); text-align: left;
+  scroll-margin: 60px 0 20px;
+  transition: background-color var(--speed) var(--ease);
+}
+.node:hover { background: var(--surface-2); }
+.node.is-selected { background: var(--primary-soft); }
+
+.marker { position: relative; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; flex: none; }
+.marker svg { width: 24px; height: 24px; overflow: visible; }
+.marker .shape { fill: var(--surface); stroke: var(--line-2); stroke-width: 2; transition: fill var(--speed), stroke var(--speed); }
+.marker .tick { display: none; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.marker .core { display: none; fill: var(--doing); }
+.node--side .marker .shape { stroke: var(--assign); }
+.node.is-locked .marker .shape { stroke: #dbe0ec; }
+.node--side.is-locked .marker .shape { stroke: #c3b6e8; }
+.node.is-selected .marker .shape { stroke: var(--primary); }
+.node.is-doing .marker .shape { stroke: var(--doing); stroke-width: 2.6; }
+.node.is-doing .marker .core { display: block; }
+.node.is-done .marker .shape { fill: var(--done); stroke: var(--done); }
+.node.is-done .marker .tick { display: block; }
+
+.node__text { position: relative; z-index: 2; display: block; flex: 1; min-width: 0; }
+.node__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 14.5px; font-weight: 550; line-height: 1.35; }
+.node__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 7px; font-size: 12px; color: var(--muted); }
+.node__meta .sep::before { content: "•"; color: var(--faint); }
+.node__meta .icon { width: 12px; height: 12px; vertical-align: -1px; }
+.node__count { display: inline-flex; align-items: center; gap: 3px; }
+.node__video { display: inline-flex; align-items: center; gap: 3px; color: var(--primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.node__video:empty { display: none; }
+.node__video .icon { fill: currentColor; stroke: none; }
+.node__video.is-watched { color: var(--done-ink); }
+.node__tag { display: none; padding: 0 6px; border-radius: 4px; background: var(--primary); color: #fff; font-weight: 600; font-size: 11px; }
+.node.is-next .node__tag { display: inline-block; }
+.node.is-doing .node__state { color: var(--doing-ink); font-weight: 600; }
+.node.is-done .node__state { color: var(--done-ink); }
+.node.is-late .node__due { color: var(--late); font-weight: 600; }
+.node.is-locked .node__title { color: var(--muted); font-weight: 500; }
+.node__chevron { position: relative; z-index: 2; color: var(--primary); visibility: hidden; }
+.node.is-selected .node__chevron { visibility: visible; }
+
+/* assignments and checkpoints, to the side */
+.node--side { min-height: 54px; padding: 3px 0; gap: 10px; }
+.node--side:hover, .node--side.is-selected { background: transparent; }
+.side-card { position: relative; z-index: 2; flex: 1; min-width: 0; display: block; padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius); background: var(--assign-soft); transition: border-color var(--speed), background-color var(--speed); }
+.node--side:hover .side-card { border-color: #cfc3ef; }
+.node--side.is-done .side-card { background: var(--done-soft); }
+.node--side.is-selected .side-card { border-color: var(--primary); background: var(--primary-soft); }
+.node--side .node__title { font-size: 13.5px; font-weight: 600; }
+
+/* connector lines */
+.links { position: absolute; top: 0; left: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.links path { fill: none; stroke-width: 1.6; }
+.link-order { stroke: #cfd5e4; stroke-dasharray: 2 5; stroke-linecap: round; }
+.link-need { stroke: #bfc7da; }
+.link-branch { stroke: #cbc0ee; }
+.link-done { stroke: var(--done); }
+.links .link-active { stroke: var(--primary); stroke-width: 2.2; stroke-dasharray: none; }
+.links .link-after { stroke: var(--primary); stroke-width: 1.8; stroke-dasharray: 5 4; }
+
+/* one column: assignments sit under the step they build on */
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+  .roadmap { overflow: visible; }
+  .roadmap__scroll { overflow: visible; padding: 0 10px 24px; }
+  .legend { margin-left: 0; }
+  .section { display: flex; flex-direction: column; }
+  .section__head { order: -10; }
+  .row { display: contents; }
+  .cell { order: var(--order); }
+  .cell:empty { display: none; }
+  .cell--main { padding-left: 22px; }
+  .cell--side { padding-left: 60px; }
+}

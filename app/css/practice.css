@@ -1,0 +1,75 @@
+/* Practice: how those steps are marked, the lesson reader and the Practice page. */
+:root { --practice: #b8235a; --practice-ink: #8e1a46; --practice-soft: #fdeef4; }
+
+/* marked steps on the roadmap */
+.node__practice { padding: 0 6px; border-radius: 4px; background: var(--practice); color: #fff; font-weight: 700; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; }
+.node.node--practice:not(.is-done):not(.is-doing):not(.is-selected) .marker .shape { stroke: var(--practice); stroke-width: 2.4; }
+.node.node--practice.is-locked:not(.is-selected) .marker .shape { stroke: #e3a3bc; }
+.node--side.node--practice:not(.is-done):not(.is-selected) .side-card { background: var(--practice-soft); }
+.key--practice { border-color: var(--practice); background: var(--practice); border-radius: 3px; }
+
+/* in the details panel */
+.tag--practice { background: var(--practice); border-color: transparent; color: #fff; font-weight: 700; }
+.practice-note { margin-top: 14px; padding: 9px 12px; border-radius: var(--radius); background: var(--practice-soft); border-left: 3px solid var(--practice); font-size: 13.5px; color: var(--practice-ink); }
+.lesson-card { display: flex; gap: 12px; align-items: center; width: 100%; margin-top: 16px; padding: 12px; text-align: left; border: 1px solid var(--practice); border-radius: var(--radius); background: var(--surface); }
+.lesson-card:hover { background: var(--practice-soft); }
+.lesson-card > .icon { width: 26px; height: 26px; color: var(--practice); }
+.lesson-card span { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; color: var(--muted); }
+.lesson-card b { font-size: 15px; color: var(--ink); }
+
+/* the reader dialog */
+.reader { width: min(900px, calc(100vw - 32px)); max-width: none; height: calc(100dvh - 32px); max-height: none; padding: 0; border: 0; border-radius: var(--radius-l); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(12, 20, 45, .55); overflow: hidden; }
+.reader[open] { display: flex; flex-direction: column; }
+.reader::backdrop { background: rgba(18, 27, 52, .62); }
+.reader__head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); border-top: 4px solid var(--practice); }
+.reader__eyebrow { font-size: 12px; font-weight: 700; color: var(--practice-ink); }
+.reader__head h2 { font-size: 18px; line-height: 1.35; }
+.reader__close { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--surface-2); }
+.reader__body { flex: 1; min-height: 0; overflow: auto; padding: 8px 22px 28px; overscroll-behavior: contain; }
+.reader__body:focus { outline: none; }
+.reader__foot { display: flex; justify-content: flex-end; padding: 10px 18px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+
+.reader__body h3 { margin: 20px 0 8px; font-size: 16px; }
+.reader__body p { margin: 10px 0; color: var(--ink-2); }
+.reader__body ul, .reader__body ol.quiz { margin: 10px 0; padding-left: 22px; list-style: disc; color: var(--ink-2); }
+.reader__body ol:not(.quiz) { margin: 10px 0; padding-left: 22px; list-style: decimal; color: var(--ink-2); }
+.reader__body li { margin: 4px 0; }
+.reader__body code { font: .9em ui-monospace, "Cascadia Mono", Consolas, monospace; padding: 1px 5px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.reader__body blockquote { margin: 14px 0; padding: 2px 14px; border-left: 3px solid var(--practice); border-radius: 0 var(--radius) var(--radius) 0; background: var(--practice-soft); }
+.reader__body .table { overflow-x: auto; margin: 12px 0; }
+.reader__body table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.reader__body th, .reader__body td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.reader__body th { background: var(--surface-2); }
+
+.reader__body figure.code { position: relative; margin: 12px 0; border-radius: var(--radius); background: #17223f; overflow: hidden; }
+.reader__body figcaption { padding: 6px 80px 0 14px; font-size: 12px; color: #9fb0d8; overflow-wrap: anywhere; }
+.reader__body figure.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+.reader__body figure.code code { padding: 0; border: 0; background: none; color: #e9eefb; font-size: 13px; line-height: 1.55; white-space: pre; overflow-wrap: normal; }
+.code__copy { position: absolute; top: 6px; right: 6px; min-height: 28px; padding: 2px 10px; font-size: 12px; font-weight: 600; border: 1px solid #44547f; border-radius: var(--radius-s); background: #243258; color: #e9eefb; }
+.reader__body figure.code figcaption + pre { padding-top: 8px; }
+.reader__body figure.code:not(:has(figcaption)) pre { padding-right: 76px; }
+.reader__original { white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; margin: 12px 0; }
+.reader__hint { font-size: 13px; }
+
+.quiz { list-style: none !important; padding-left: 0 !important; }
+.quiz__item { margin: 12px 0 !important; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+.quiz__item.is-right { border-color: var(--done); background: var(--done-soft); }
+.quiz__item.is-wrong { border-color: var(--late); background: var(--late-soft); }
+.quiz__text { margin-top: 0 !important; color: var(--ink) !important; }
+.quiz__answers { display: flex; gap: 8px; }
+.quiz__answers .btn[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--ink); }
+.quiz__why { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.quiz__score { font-weight: 700; }
+
+/* the Practice page */
+.points { width: 100%; border-collapse: collapse; font-size: 14px; }
+.points td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.points td:nth-child(2) { white-space: nowrap; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.points button { display: inline; padding: 0 2px; border: 0; background: none; color: var(--primary); text-align: left; text-decoration: underline; }
+.practice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+
+@media (max-width: 620px), (max-height: 500px) and (pointer: coarse) {
+  .reader { width: 100vw; height: 100dvh; border-radius: 0; }
+  .reader__body { padding-inline: 14px; }
+  .points td { padding-inline: 4px; }
+}

@@ -1,0 +1,28 @@
+# Your progress: never commit
+app/progress.db
+*.db-journal
+
+# Your own files (books, slides, downloads). Only the demo folder is committed.
+materials/*
+!materials/demo/
+
+# Rendered videos, except the three demo ones
+tutorials/generated/*
+!tutorials/generated/fold-dart/
+!tutorials/generated/four-forces/
+!tutorials/generated/measure/
+tutorials/.cache/
+tutorials/models/
+
+# Credentials
+.env
+*.secret
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.*.swp
+graphify-out/

@@ -1,0 +1,42 @@
+{
+ "id": "four-forces",
+ "title": "The four forces on a paper plane",
+ "category": "concept",
+ "objectives": [
+  "Name the four forces",
+  "Say which of them your folds can change"
+ ],
+ "duration": 78.1,
+ "chapters": [
+  {
+   "time": 0.0,
+   "title": "Introduction"
+  },
+  {
+   "time": 7.4,
+   "title": "The forces"
+  },
+  {
+   "time": 24.47,
+   "title": "In your hands"
+  },
+  {
+   "time": 37.5,
+   "title": "After the throw"
+  },
+  {
+   "time": 49.2,
+   "title": "Two planes"
+  },
+  {
+   "time": 63.13,
+   "title": "Summary"
+  },
+  {
+   "time": 72.07,
+   "title": "Your turn"
+  }
+ ],
+ "voice": "af_heart",
+ "sourceHash": "84327e99e08f01f55d7add2fd54da99ad0173f8f"
+}

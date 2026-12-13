@@ -1,0 +1,28 @@
+# The roadmap as a whole. Each step is a file in steps/.
+title = "Paper Planes"
+sections = ["Folding", "Why it flies", "Testing"]
+
+# One entry for each study day, in order. A step picks its day with `day = 2`.
+days = ["Paper and first folds", "Why it flies", "Measure and tune", "Dress rehearsal"]
+
+# The date of day 1. Without it the plan always starts today.
+# start = 2027-03-01
+
+# What you are working towards: it falls on the day after the last study day.
+target = "Flight day"
+
+# Optional: a points table on the Practice page.
+[[criteria]]
+name = "Distance"
+points = 40
+steps = ["fold-dart", "trim"]
+
+[[criteria]]
+name = "Time in the air"
+points = 40
+steps = ["fold-glider", "trim"]
+
+[[criteria]]
+name = "Flight log"
+points = 20
+steps = ["measure", "ten-throws"]

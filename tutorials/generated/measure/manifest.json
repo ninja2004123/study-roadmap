@@ -1,0 +1,46 @@
+{
+ "id": "measure",
+ "title": "Measure your flights",
+ "category": "walkthrough",
+ "objectives": [
+  "Log every throw the same way",
+  "Get each plane's average and best with a short script"
+ ],
+ "duration": 66.9,
+ "chapters": [
+  {
+   "time": 0.0,
+   "title": "Introduction"
+  },
+  {
+   "time": 7.07,
+   "title": "Throw the same way"
+  },
+  {
+   "time": 14.83,
+   "title": "The log"
+  },
+  {
+   "time": 21.33,
+   "title": "The script"
+  },
+  {
+   "time": 34.7,
+   "title": "Run it"
+  },
+  {
+   "time": 43.2,
+   "title": "Now you choose"
+  },
+  {
+   "time": 55.6,
+   "title": "Summary"
+  },
+  {
+   "time": 60.9,
+   "title": "Your turn"
+  }
+ ],
+ "voice": "af_heart",
+ "sourceHash": "0495eb338d5f5f9598539fb52c6bdb08c495302f"
+}
