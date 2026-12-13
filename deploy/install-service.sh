@@ -36,7 +36,7 @@ loginctl enable-linger "$USER" || sudo loginctl enable-linger "$USER"
 
 sleep 1
 if systemctl --user is-active --quiet roadmap.service; then
-    echo "Running on http://127.0.0.1:$PORT/  (next step: Tailscale, see README.md)"
+    echo "Running on http://127.0.0.1:$PORT/"
 else
     echo "The service did not start. See: journalctl --user -u roadmap -n 20" >&2
     exit 1

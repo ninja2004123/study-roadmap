@@ -1,5 +1,5 @@
 # Your progress: never commit
-app/progress.db
+*.db
 *.db-journal
 
 # Your own files (books, slides, downloads). Only the demo folder is committed.

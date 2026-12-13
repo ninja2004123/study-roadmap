@@ -10,11 +10,14 @@ Roadmap server.
 
 Run:      python3 app/server.py          then open http://127.0.0.1:8765/
 Options:  --port 8765
+          --host 127.0.0.1     the address to listen on
+Environment:
+          ROADMAP_HOSTS        other names browsers may use for it, comma separated
+          ROADMAP_DB           where to keep progress (default app/progress.db)
 
-Binds to 127.0.0.1 only, so nothing is exposed to your network. To reach it from
-other devices, put `tailscale serve` in front of it (see README.md). Requests
-must name a local or Tailscale (*.ts.net) Host, and writes must be JSON, so that
-a web page open in the same browser cannot read or change your progress.
+It listens on this computer only unless told otherwise (see README.md). Requests
+must name an allowed Host, and writes must be JSON, so that a web page open in the
+same browser cannot read or change your progress.
 
 There is no login: everyone who can open the page shares one set of progress.
 """
@@ -41,10 +44,11 @@ TUTORIAL_TYPES = (".mp4", ".vtt", ".srt", ".jpg", ".json")
 # Folders served under their own URL prefix.
 MOUNTS = {"/materials/": MATERIALS_DIR, "/tutorials/": TUTORIALS_DIR}
 BYTE_RANGE = re.compile(r"bytes=(\d*)-(\d*)$")
-DB_PATH = os.path.join(APP_DIR, "progress.db")
+DB_PATH = os.environ.get("ROADMAP_DB") or os.path.join(APP_DIR, "progress.db")
 VALID_STATUS = {"todo", "doing", "done"}
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
-TAILNET_SUFFIX = ".ts.net"     # the name `tailscale serve` passes through
+# Other names or addresses it is reached by, such as a LAN address or a proxy's domain.
+EXTRA_HOSTS = {h.strip().lower() for h in os.environ.get("ROADMAP_HOSTS", "").split(",") if h.strip()}
 # Everything the browser needs. The database and the sources stay private.
 WEB_FILES = ("index.html", "manifest.webmanifest")
 WEB_DIRS = ("css", "js", "icons")
@@ -236,7 +240,10 @@ class Handler(SimpleHTTPRequestHandler):
     def _is_allowed_host(self):
         host = self.headers.get("Host", "").lower()
         name = host if host.endswith("]") else host.rsplit(":", 1)[0]
-        return not host or name in LOCAL_HOSTS or name.endswith(TAILNET_SUFFIX)
+        return not host or name in LOCAL_HOSTS or name in EXTRA_HOSTS
+
+    def _refuse_host(self):
+        self.send_error(HTTPStatus.FORBIDDEN, explain="Unknown host name. Add it to ROADMAP_HOSTS.")
 
     def _send_json(self, payload, status=HTTPStatus.OK):
         body = json.dumps(payload).encode("utf-8")
@@ -255,12 +262,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         if not self._is_allowed_host():
-            return self.send_error(HTTPStatus.FORBIDDEN)
+            return self._refuse_host()
         return super().do_HEAD()
 
     def do_GET(self):
         if not self._is_allowed_host():
-            return self.send_error(HTTPStatus.FORBIDDEN)
+            return self._refuse_host()
         path = urlparse(self.path).path
         if path == "/api/state":
             return self._send_json(read_state())
@@ -285,7 +292,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         path = urlparse(self.path).path
         if not self._is_allowed_host():
-            return self.send_error(HTTPStatus.FORBIDDEN)
+            return self._refuse_host()
         # A cross-site page can only send JSON after a preflight, which fails here.
         if self.headers.get_content_type() != "application/json":
             return self._send_json({"error": "expected JSON"},
@@ -364,6 +371,7 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
 
     init_db()
@@ -371,8 +379,9 @@ def main():
         content.load()
     except content.ContentError as error:
         print("content/ has problems, shown on the page until they are fixed:", *error.problems, sep="\n  - ")
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"Roadmap:   http://127.0.0.1:{args.port}/")
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    shown = "127.0.0.1" if args.host == "0.0.0.0" else args.host
+    print(f"Roadmap:   http://{shown}:{args.port}/")
     print(f"Content:   {content.CONTENT}")
     print(f"Videos:    {TUTORIALS_DIR}")
     print(f"Database:  {DB_PATH}")

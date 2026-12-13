@@ -1,0 +1,21 @@
+# docker compose up -d      then open http://127.0.0.1:8765/
+services:
+  roadmap:
+    image: docker.io/library/python:3.14-slim
+    command: python3 -u /project/app/server.py --host 0.0.0.0
+    ports:
+      # only this computer can reach it, unless you set ROADMAP_BIND (see README.md)
+      - "${ROADMAP_BIND:-127.0.0.1}:${ROADMAP_PORT:-8765}:8765"
+    environment:
+      ROADMAP_DB: /data/progress.db
+      ROADMAP_HOSTS: ${ROADMAP_HOSTS:-}
+    volumes:
+      - ./:/project:ro,z       # z: lets the container read it where SELinux is on
+      - progress:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  progress:

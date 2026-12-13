@@ -17,6 +17,8 @@ Needs Python 3.11 or newer. There is nothing to install.
 python3 app/server.py          # then open http://127.0.0.1:8765/
 ```
 
+Or, without installing Python: `docker compose up -d`.
+
 ## What it does
 
 - **Roadmap:** steps grouped into sections, lines showing what builds on what, and side
@@ -28,7 +30,7 @@ python3 app/server.py          # then open http://127.0.0.1:8765/
 - **Videos:** built on your computer from text scripts, with a neural voice, captions,
   chapters and speed control. The player remembers where you stopped.
 - **Progress:** status, ticked exercises and notes, saved to SQLite and exportable as JSON.
-- Works on phones, and can be shared over a private network (see below).
+- Works on phones, and runs in Docker if you prefer.
 
 ## Make it your own
 
@@ -102,167 +104,62 @@ progress (`app/progress.db`). Keep books, slides and downloads there.
 The three demo videos are included. To make your own, write `content/videos/<step>.md`
 and build it: see [tutorials/README.md](tutorials/README.md).
 
-## Hosting it over Tailscale
-
-The roadmap can run on one Linux machine (the **host**), in the background, from boot.
-Tailscale gives it a private HTTPS address that your phone, your laptop and people
-you share the machine with can open. Nothing is exposed to the public internet,
-and no firewall ports need opening.
-
-> **There is no login.** Everyone who can open the address sees and edits the same
-> progress and notes, and can open the files in `materials/`.
-
-The commands are for a Fedora host and are run on it, except the copy in step 1.
-Another Linux with systemd works too (install Tailscale its way); Windows and macOS
-need different steps.
-
-### 1. Put the project on the host
-
-Skip this if the host is the computer you already use.
-
-A `git clone` has the code and the content. Your own materials, your own videos and your
-progress are not in git, so if you have any, copy the whole folder instead:
+## Run it with Docker
 
 ```bash
-rsync -aL --exclude '.*.swp' --exclude __pycache__ --exclude tutorials/.venv \
-  --exclude tutorials/.cache --exclude tutorials/models \
-  ./ USER@HOST:study-roadmap/
+docker compose up -d      # start, then open http://127.0.0.1:8765/
+docker compose logs       # what it says
+docker compose down       # stop; your progress is kept
 ```
 
-`-L` copies the files behind links, such as a `materials/` entry that points elsewhere.
-`rsync` goes over SSH, so SSH must be on at the host (`sudo systemctl enable --now sshd`).
+`compose.yaml` runs this folder in the official Python image, so there is nothing to build.
+The folder is mounted read-only, and edits to `content/` show when you reload the page. A link
+in `materials/` that points outside the folder does not open inside the container.
 
-- Copy when you are ready to switch, so your latest progress goes along. After that,
-  use only the host's address, or your progress splits between two computers.
-- If you copy again later to update the files, add `--exclude 'app/progress.db*'`, or
-  you will overwrite the host's progress with an old copy.
-
-### 2. Run it in the background
-
-First stop any `python3 app/server.py` you started by hand (Ctrl+C). Then:
+With Docker, progress is kept in a volume, not in `app/progress.db`. To back it up:
 
 ```bash
-cd ~/study-roadmap                  # wherever the project is
-./deploy/install-service.sh
+docker compose cp roadmap:/data/progress.db progress-backup.db
 ```
 
-It now starts at boot, restarts if it crashes, and keeps running after you log out.
+`docker compose down -v` deletes that volume, progress included.
 
-#### On Fedora CoreOS: run it in a container
+## Without Docker, in the background
 
-CoreOS has no Python, so instead of the installer run these on the host. The project
-must be in `~/study-roadmap`:
+On Linux with systemd, this starts it now and at every boot:
 
 ```bash
-mkdir -p ~/.config/containers/systemd
-cp ~/study-roadmap/deploy/roadmap.container ~/.config/containers/systemd/
-podman pull docker.io/library/python:3.14-slim
-systemctl --user daemon-reload
-systemctl --user start roadmap            # also starts at boot, no "enable" needed
-sudo loginctl enable-linger "$USER"       # keeps it running after you log out
+./deploy/install-service.sh            # optionally followed by a port
 ```
 
-To stop it for good, delete the copied `roadmap.container` file, then run
-`systemctl --user daemon-reload` and `systemctl --user stop roadmap`. In step 4, CoreOS
-installs packages with `sudo rpm-ostree install tailscale` (then reboot), not `dnf`.
+Check it with `systemctl --user status roadmap`, and remove it with
+`systemctl --user disable --now roadmap`.
 
-### 3. Stop the host from sleeping
+## Open it from other devices
 
-A sleeping machine serves nothing.
+By default only the computer running it can open it. **There is no login:** anyone who can
+reach it can read and change your progress and notes, and open the files in `materials/`.
+
+To let in the devices on your own network, create a file named `.env` next to `compose.yaml`
+(git ignores it), with your computer's address:
+
+```
+ROADMAP_BIND=0.0.0.0
+ROADMAP_HOSTS=192.168.1.20
+```
+
+Run `docker compose up -d` again, then open `http://192.168.1.20:8765/` on the other device.
+`ROADMAP_HOSTS` lists the names or addresses typed into the browser, separated by commas.
+Requests for any other name are refused. Your firewall may also need to allow the port.
+
+Without Docker, the same is:
 
 ```bash
-sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+ROADMAP_HOSTS=192.168.1.20 python3 app/server.py --host 0.0.0.0
 ```
 
-This turns off suspend entirely (undo it with `unmask`). If the host is a laptop that
-should keep running with the lid closed, also do this and reboot:
-
-```bash
-sudo mkdir -p /etc/systemd/logind.conf.d
-printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\n' |
-  sudo tee /etc/systemd/logind.conf.d/lid.conf
-```
-
-If the disk is encrypted, a reboot (for example after a power cut) stops at the
-passphrase prompt, and the roadmap stays offline until someone types it.
-
-### 4. Turn on Tailscale
-
-```bash
-sudo dnf install tailscale           # if it is not installed yet
-sudo systemctl enable --now tailscaled
-sudo tailscale up                    # opens a sign-in link; skip if already signed in
-```
-
-In the [admin console](https://console.tailscale.com/admin):
-
-1. **DNS** page: turn on **MagicDNS**, then **Enable HTTPS** under *HTTPS Certificates*.
-   This publishes the machine's name in a public certificate log, so rename the
-   machine first (**Machines** page) if its name says something private.
-2. **Machines** page: open the host's **⋯** menu and choose **Disable key expiry**.
-   Otherwise it drops off the network after some months.
-
-Then publish the roadmap to your tailnet:
-
-```bash
-sudo tailscale serve --bg 8765
-tailscale serve status               # shows the address
-```
-
-The address looks like `https://HOST.YOUR-TAILNET.ts.net`. The `--bg` setting
-survives reboots. Do **not** use `tailscale funnel`: that would put it on the
-public internet, without a password.
-
-### 5. Open it
-
-**Your own devices:** install Tailscale, sign in to the same account, open the address.
-
-**Another Tailscale account:** on the **Machines** page, open the host's **⋯** menu,
-choose **Share**, and send the invite by email or link. They accept it, then open the
-full `https://HOST.YOUR-TAILNET.ts.net` address (the short machine name will not work
-for them).
-
-**Limit what shared people can reach.** Sharing a machine shares more than the
-roadmap: with the default rules they can reach other services on it too, such as SSH
-or file shares. On the **Access controls** page, change the allow-all rule's source
-from `"*"` to `"autogroup:member"` (your own users) and give shared users HTTPS only:
-
-```json
-"grants": [
-  { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
-  { "src": ["autogroup:shared"], "dst": ["*"], "ip": ["443"] }
-]
-```
-
-Edit your existing rules rather than pasting over the whole file. If your file says
-`"acls"` instead of `"grants"`, make the same source change there. If you use tagged
-devices, `autogroup:member` does not include them, so add their tags to the first rule.
-
-**On a phone:** install the Tailscale app and sign in, open the address, then
-*Share → Add to Home Screen* (iPhone) or *⋮ → Add to Home screen* (Android).
-
-### Day to day
-
-| To do this | Run |
-| --- | --- |
-| Check it is running | `systemctl --user status roadmap` |
-| Read its log | `journalctl --user -u roadmap -n 50` |
-| Restart (after changing a `.py` file in `app/`) | `systemctl --user restart roadmap` |
-| Stop it until the next boot | `systemctl --user stop roadmap` |
-| Remove the service | `systemctl --user disable --now roadmap` |
-| Stop sharing over Tailscale | `sudo tailscale serve reset` |
-| Back up your progress | `cp app/progress.db ~/roadmap-backup.db` |
-
-`serve reset` clears every `tailscale serve` setting on the machine, not only this one.
-
-### If it does not open
-
-- **On the host, `curl -I http://127.0.0.1:8765/` fails:** the service is not running;
-  read the log.
-- **That works but the address does not:** check `tailscale serve status`, that the
-  other device has Tailscale switched on, and that the access rules allow port 443.
-- **The host is offline in the admin console:** it is asleep, switched off, waiting at
-  the disk passphrase, or its key has expired.
+Do not open this port to the internet. To reach it from outside your network, use a VPN, or
+a reverse proxy that adds HTTPS and a login, and add the public name to `ROADMAP_HOSTS`.
 
 ## Layout
 
@@ -273,4 +170,5 @@ devices, `autogroup:member` does not include them, so add their tags to the firs
 | `app/index.html`, `app/css/`, `app/js/` | The roadmap UI, plain HTML, CSS and JavaScript |
 | `content/`, `materials/demo/` | The demo subject |
 | `tutorials/` | The video engine; `generated/` holds the built videos |
-| `deploy/` | Running it as a background service |
+| `compose.yaml` | Running it with Docker |
+| `deploy/` | Running it as a systemd service |
